@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kinetica · Marble Machine</title>
+<style>
+@font-face{font-family:Manrope;src:url(data:font/woff2;base64,FONT_MAIN);font-weight:200 800;font-display:swap}
+@font-face{font-family:Plex;src:url(data:font/woff2;base64,FONT_MONO);font-weight:500;font-display:swap}
+:root{--blue:#204cff;--ink:#101a2e;--muted:#647387;--edge:clamp(24px,3.25vw,64px);--border:rgba(255,255,255,.92);--panel:clamp(280px,21.5vw,336px)}
+*{box-sizing:border-box}
+body,html{height:100%;margin:0;overflow:hidden}
+body{background:radial-gradient(ellipse at 37% 32%,#fcfdff 0%,#eff3f9 46%,#dfe6f0 100%);font:600 14px Manrope,Arial,sans-serif;color:var(--ink);user-select:none}
+#scene{position:absolute;inset:0;display:block;touch-action:none;width:100%;height:100%;cursor:grab;outline:none}
+#scene:active{cursor:grabbing}
+#reticle{pointer-events:none;position:absolute;left:0;top:0;border:2px solid #ffffffef;box-shadow:0 1px 6px #13295f44,inset 0 1px 6px #13295f44;border-radius:100%;will-change:transform}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+button{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;margin:0;padding:0;cursor:pointer;color:inherit;font:inherit;background:transparent;transition:background .16s,color .16s,box-shadow .16s,transform .16s;touch-action:manipulation}
+button:active{transform:scale(.96)}
+button:focus-visible,input:focus-visible{outline:3px solid #225bfa80;outline-offset:4px}
+header{position:absolute;top:clamp(24px,4.25vh,54px);left:var(--edge);display:flex;align-items:center;gap:14px;pointer-events:none}
+header svg{width:47px;height:50px}
+h1,h2,p{margin:0}
+h1{font-size:32px;letter-spacing:-1.65px;line-height:1.11;font-weight:800}
+header p{margin:5px 0 0 1px;font:500 11px/1.2 Plex,monospace;color:#5d6c84;letter-spacing:1.9px}
+.tools{position:absolute;right:var(--edge);top:clamp(24px,4.4vh,54px);display:flex;gap:11px}
+.float{background:#ffffffcc;backdrop-filter:blur(20px);border:1px solid var(--border);box-shadow:0 4px 14px #1b34500b,0 1px 4px #20395b0a}
+.tools button{width:45px;height:45px;border-radius:50%}
+.tools button:hover,.icon:hover,.views button:hover{background:#fff;color:var(--blue)}
+.tools button[aria-pressed=true]{color:var(--blue)}
+.panel{position:absolute;top:50%;right:var(--edge);transform:translateY(-50%);width:var(--panel);background:#ffffffde;backdrop-filter:blur(24px);border:1px solid #fff;border-radius:23px;box-shadow:0 24px 60px -18px #233f6524,0 4px 12px #1a334407;padding:0 25px}
+.fold{width:100%;gap:11px;min-height:74px}
+.fold span{font-size:19px;letter-spacing:-.65px;font-weight:800}
+.fold svg:first-child{color:var(--blue);width:22px;height:22px;stroke-width:2}
+.fold svg:last-child{margin-left:auto;width:18px;color:var(--muted);transition:transform .2s}
+.fold[aria-expanded=false] svg:last-child{transform:rotate(180deg)}
+#parameters{border-top:1px solid #e6eaf1;padding:24px 0 25px}
+.row{margin:0 0 21px}
+.row label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:700;letter-spacing:-.21px}
+output{font:500 13px/1 Plex,Consolas,monospace;letter-spacing:-.22px;color:var(--blue);background:#edf2ff;padding:6px 8px;border-radius:7px}
+input{appearance:none;width:100%;display:block;height:24px;margin:7px 0 0;cursor:pointer;background:transparent;--track:linear-gradient(to right,var(--blue) 0 var(--fill),#dce3ef var(--fill) 100%);touch-action:pan-y}
+input::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:var(--track)}
+input::-moz-range-track{height:5px;border-radius:5px;background:var(--track)}
+input::-webkit-slider-thumb{appearance:none;width:17px;height:17px;margin-top:-6px;background:var(--blue);border-radius:50%;border:2px solid white;box-shadow:0 1px 5px #102e8480}
+input::-moz-range-thumb{width:13px;height:13px;background:var(--blue);border-radius:50%;border:2px solid white;box-shadow:0 1px 5px #102e8480}
+input:hover::-webkit-slider-thumb{box-shadow:0 0 0 5px #204cff1c,0 1px 5px #102e8440}
+.actions{display:flex;gap:11px;margin-top:26px}
+.actions button{height:46px;border-radius:13px;font-size:14px;font-weight:750}
+#toggle{flex:1;background:var(--blue);color:white;box-shadow:0 4px 9px #1f4aff24}
+#toggle:hover{background:#113ce9}
+#toggle svg{width:17px;fill:currentColor;stroke:none}
+#reset{width:47px;background:#eef1f6}
+#reset:hover{background:#e6ecfa;color:var(--blue)}
+.views{position:absolute;bottom:clamp(23px,4vh,45px);left:50%;transform:translateX(-50%);display:flex;padding:5px;gap:2px;border-radius:17px}
+.views button{height:40px;padding:0 18px;border-radius:12px;white-space:nowrap;color:#505e75;font-size:13px;font-weight:700}
+.views svg{width:18px;height:18px}
+.views [aria-pressed=true]{background:#e7edff;color:#1749f4}
+#hints{position:absolute;display:flex;align-items:center;gap:21px;bottom:calc(clamp(23px,4vh,45px) + 15px);left:var(--edge);pointer-events:none;color:#58677e;font-size:12px}
+#hints span{display:flex;align-items:center;gap:7px}
+#hints svg{width:17px;height:17px}
+#trips{position:absolute;right:var(--edge);bottom:calc(clamp(23px,4vh,45px) + 15px);display:flex;align-items:center;gap:9px;font:500 12px/20px Plex,monospace;letter-spacing:.45px;color:#56657b}
+#trips i{display:block;width:7px;height:7px;background:#0caa7d;border-radius:100%;box-shadow:0 0 0 4px #19ac851a}
+#trips.paused i{background:#ff762c;box-shadow:0 0 0 4px #ff762c1c}
+.inspecting header,.inspecting #trips,.inspecting #hints{isolation:isolate}
+.inspecting header:before,.inspecting #trips:before,.inspecting #hints:before{content:"";position:absolute;inset:-10px -14px;z-index:-1;border-radius:14px;backdrop-filter:blur(16px);background:#f6f9ffeb}
+#error{max-width:26em;margin:30vh auto;background:white;border-radius:18px;padding:26px;position:relative}
+[hidden]{display:none!important}
+@media(max-height:680px) and (min-width:761px){.fold{min-height:56px}.row{margin-bottom:9px}#parameters{padding:14px 0 18px}.actions{margin-top:14px}.tools,header{top:18px}.views{bottom:16px}#trips,#hints{bottom:30px}}
+@media(max-width:1060px){:root{--panel:250px;--edge:23px}.panel{padding:0 20px}#hints{gap:12px}#hints span+span{display:none}}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ :root{--edge:17px}
+ header,.tools{top:calc(18px + env(safe-area-inset-top))}
+ header{gap:8px}header svg{width:34px;height:38px}h1{font-size:24px;letter-spacing:-1.25px}header p{font-size:8px;letter-spacing:1.65px;margin-top:3px}
+ .tools{gap:8px}.tools button{width:39px;height:39px}
+ #hints,#trips{display:none}
+ .panel{top:auto;right:50%;bottom:calc(15px + env(safe-area-inset-bottom));transform:translateX(50%);width:min(460px,calc(100% - 28px));padding:0 18px;border-radius:19px}
+ .fold{min-height:49px}.fold span{font-size:16px}.fold svg:first-child{width:19px}
+ #parameters{padding:9px 0 14px}
+ .row{display:flex;align-items:center;gap:12px;margin:0;height:37px;position:relative}
+ .row label{font-size:12px;display:contents}.row label:after{content:"";display:none}
+ .row output{font-size:11px;position:absolute;right:0;padding:5px 6px}
+ input{position:absolute;left:115px;right:81px;width:calc(100% - 196px);margin:0;height:36px}
+ .actions{margin-top:7px}.actions button{height:41px}.views{bottom:calc(var(--box,239px) + 28px + env(safe-area-inset-bottom));padding:4px}
+ .views button{padding:0 13px;font-size:12px;height:35px;gap:6px}
+}
+@media(max-width:385px){.views button{padding:0 9px}.row label{font-size:11px}input{left:98px;right:75px;width:calc(100% - 173px)}}
+@media(max-height:540px) and (orientation:landscape){
+ :root{--panel:215px;--edge:14px}
+ header,.tools{top:12px}header{gap:7px}header svg{width:30px;height:33px}h1{font-size:21px;letter-spacing:-1px}header p{font-size:8px;margin-top:3px}
+ .tools button{width:34px;height:34px}.tools svg{width:17px}
+ .panel{right:14px;top:54%;transform:translateY(-50%);bottom:auto;width:var(--panel);padding:0 14px;border-radius:16px}
+ .fold{min-height:39px}.fold span{font-size:15px}#parameters{padding:8px 0 12px}
+ .row{display:block;height:auto;margin:0 0 4px}.row label{display:flex;font-size:12px}output,.row output{position:static;font-size:11px;padding:4px 6px}
+ input{position:static;width:100%;margin:0;height:21px}
+ .actions{margin-top:6px}.actions button{height:36px}
+ #hints,#trips{display:none}.views{left:calc(50% - 103px);bottom:9px;padding:3px}.views button{height:32px;font-size:11px;padding:0 9px;gap:5px}
+}
+</style>
+</head>
+<body>
+<canvas id="scene" tabindex="0" aria-label="Interactive marble machine. Drag to orbit, scroll to zoom, or right-drag to pan."></canvas>
+<div id="reticle" hidden aria-hidden="true"></div>
+<header>
+<svg viewBox="0 0 52 54" aria-hidden="true">
+ <path d="M5 35 20 9a5 5 0 0 1 8.6 5L13.6 40A5 5 0 1 1 5 35Z" fill="#204cff" stroke="none"/>
+ <path d="M20 38 31.9 17.3a5 5 0 1 1 8.7 5L28.7 43A5 5 0 0 1 20 38Z" fill="#204cff" stroke="none"/>
+ <circle cx="41.5" cy="39.5" r="6.8" fill="#ff5d15" stroke="none"/>
+</svg>
+<div><h1>Kinetica</h1><p>MARBLE MACHINE</p></div>
+</header>
+<div class="tools">
+<button id="audio" class="float" aria-pressed="false" aria-label="Enable sound" title="Enable sound"></button>
+<button id="full" class="float" aria-label="Enter fullscreen" title="Enter fullscreen"></button>
+</div>
+<section class="panel" aria-label="Simulation controls">
+<button class="fold" aria-expanded="true" aria-controls="parameters">
+<svg viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg><span>Simulation</span>
+<svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
+<div id="parameters">
+<div class="row"><label for="gravity">Gravity<output for="gravity"></output></label>
+<input type="range" min="1.62" max="24" step=".01" value="9.81" id="gravity"></div>
+<div class="row"><label for="count">Marbles<output for="count"></output></label>
+<input type="range" min="1" max="30" step="1" value="17" id="count"></div>
+<div class="row"><label for="speed">Simulation speed<output for="speed"></output></label>
+<input type="range" min=".25" max="2.5" step=".05" value="1" id="speed"></div>
+<div class="actions">
+<button id="toggle" title="Pause (Space)"></button>
+<button id="reset" class="icon" aria-label="Reset simulation" title="Reset simulation and settings (R)"><svg viewBox="0 0 24 24"><path d="M3.5 11a8.6 8.6 0 1 1 1.7 6.3M3.5 4.5V11H10"/></svg></button>
+</div></div>
+</section>
+<div id="hints"><span><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10.4" ry="5" transform="rotate(-30 12 12)"/><path d="m14 3.4 4.2.4-1.6 3.9"/></svg>Drag to orbit</span><span><svg viewBox="0 0 24 24"><rect x="5.5" y="2" width="13" height="20" rx="6.5"/><path d="M12 6v4"/></svg>Scroll to zoom</span></div>
+<nav class="views float" aria-label="Camera views">
+<button data-cam="home" title="Reset camera (1)" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>Overview</button>
+<button data-cam="top" title="Top view (2)" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h18M9 9v12"/></svg>Top view</button>
+<button data-cam="follow" title="Track a marble (3) or click a marble to follow it" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>Follow</button>
+</nav>
+<div id="trips" role="status"><i></i><span>RUNNING</span></div>
+<div id="error" role="alert" hidden>3D rendering is unavailable. Enable hardware acceleration and WebGL 2, then reload this page.</div>
+<script>APP_SCRIPT</script>
+</body></html>

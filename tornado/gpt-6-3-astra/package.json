@@ -1,0 +1,26 @@
+{
+  "name": "twister-rush",
+  "version": "1.0.0",
+  "description": "Twister Rush, a procedural 3D city destruction sandbox",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build && node scripts/standalone.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node qa/play.mjs",
+    "format": "prettier --write src index.html scripts qa/*.mjs vite.config.js",
+    "test:controls": "node qa/controls.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource/bangers": "^5.3.1",
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/lilita-one": "^5.3.1",
+    "three": "^0.188.0",
+    "vite": "^8.4.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "prettier": "^3.10.3"
+  },
+  "private": true
+}

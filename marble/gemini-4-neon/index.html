@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chronos IV — 3D Kinetic Marble Machine Simulator</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="canvas-container" aria-label="Interactive 3D Marble Machine Canvas"></div>
+
+    <!-- Top-Left Minimalist Brand & Live Telemetry Pill -->
+    <header class="brand-badge">
+      <div class="brand-title">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1>CHRONOS IV</h1>
+      </div>
+      <div class="brand-meta">
+        <span><strong id="stat-fps">60</strong> FPS</span>
+        <span class="sep">·</span>
+        <span><strong id="stat-cycles">0</strong> LAPS</span>
+      </div>
+    </header>
+
+    <!-- Bottom-Left Camera Presets Bar -->
+    <nav class="camera-bar" aria-label="Camera Presets">
+      <button class="cam-pill active" data-cam="overview">Overview</button>
+      <button class="cam-pill" data-cam="screw">Screw Lift</button>
+      <button class="cam-pill" data-cam="vortex">Glass Vortex</button>
+      <button class="cam-pill" data-cam="obstacles">Pinwheels</button>
+      <button class="cam-pill" data-cam="ferris">Ferris Lift</button>
+      <button class="cam-pill" data-cam="follow">Follow Marble</button>
+    </nav>
+
+    <!-- Right-Side Minimalist Frosted-Glass Control Panel -->
+    <aside class="control-panel" id="control-panel" aria-label="Simulation Controls">
+      <div class="panel-header">
+        <span class="panel-label">CONTROLS</span>
+        <button class="icon-btn" id="btn-collapse" title="Collapse Panel (H)" aria-label="Toggle Panel">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M3 5.25L7 9.25L11 5.25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="panel-body" id="panel-body">
+        <!-- Gravity Control -->
+        <div class="control-group">
+          <div class="control-row">
+            <label for="slider-gravity">Gravity</label>
+            <span class="readout" id="val-gravity">9.8 m/s²</span>
+          </div>
+          <input id="slider-gravity" type="range" min="2.0" max="22.0" step="0.1" value="9.8" />
+          <div class="micro-presets">
+            <button class="micro-btn" data-gravity="3.7">Mars</button>
+            <button class="micro-btn active" data-gravity="9.8">Earth</button>
+            <button class="micro-btn" data-gravity="18.0">High-G</button>
+          </div>
+        </div>
+
+        <!-- Marble Count Control -->
+        <div class="control-group">
+          <div class="control-row">
+            <label for="slider-marbles">Marbles</label>
+            <span class="readout" id="val-marbles">18</span>
+          </div>
+          <input id="slider-marbles" type="range" min="1" max="42" step="1" value="18" />
+        </div>
+
+        <!-- Simulation Speed Control -->
+        <div class="control-group">
+          <div class="control-row">
+            <label for="slider-speed">Speed</label>
+            <span class="readout" id="val-speed">1.00×</span>
+          </div>
+          <input id="slider-speed" type="range" min="0.1" max="2.5" step="0.05" value="1.0" />
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Action Buttons -->
+        <div class="action-grid">
+          <button class="action-btn primary" id="btn-play" title="Play / Pause (Space)">
+            <span id="play-label">Pause</span>
+          </button>
+          <button class="action-btn" id="btn-reset" title="Reset Marbles (R)">Reset</button>
+        </div>
+
+        <div class="toggle-row">
+          <button class="toggle-chip" id="btn-orbit" aria-pressed="false">Auto-Orbit</button>
+          <button class="toggle-chip" id="btn-audio" aria-pressed="false">Sound Off</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Subtle Bottom-Right Interaction Hint -->
+    <div class="hint-pill">Drag to orbit · Scroll to zoom · Right-drag to pan</div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

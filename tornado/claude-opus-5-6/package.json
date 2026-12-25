@@ -1,0 +1,17 @@
+{
+  "name": "touchdown",
+  "version": "1.0.0",
+  "description": "3D tornado city-destruction game",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  },
+  "private": true
+}

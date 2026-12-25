@@ -1,0 +1,19 @@
+{
+  "name": "marble-machine",
+  "version": "1.0.0",
+  "description": "Interactive 3D marble machine simulator",
+  "main": "index.html",
+  "scripts": {
+    "test": "node test/soak.mjs 600 1.62,9.81,24.79 10,60,140",
+    "build": "node build.mjs",
+    "stress": "node test/chaos.mjs 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}

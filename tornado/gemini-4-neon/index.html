@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CYCLONE FURY — 3D City Destruction Sandbox</title>
+    <link rel="icon" href="data:,">
+    <script type="module" src="./src/main.js"></script>
+    <link rel="stylesheet" href="./src/style.css">
+  </head>
+  <body>
+    <main id="game-root" aria-label="Cyclone Fury 3D City Destruction Sandbox"></main>
+
+    <!-- 3D-to-2D Floating Score Callouts -->
+    <div id="callout-layer" aria-hidden="true"></div>
+
+    <!-- EF Tier-Up & Milestone Cinematic Banner -->
+    <div id="tier-banner" role="status" aria-live="polite">
+      <div id="tier-banner-title">EF1 — MODERATE TWISTER</div>
+      <div id="tier-banner-sub">Shops &amp; mid-rises are now vulnerable!</div>
+    </div>
+
+    <!-- Active Gameplay HUD -->
+    <section id="hud" class="hud-hidden" aria-label="Game status">
+      <!-- Top Left: Fujita Scale Growth & City Destruction -->
+      <div class="hud-panel hud-top-left">
+        <div id="ef-badge" class="ef-badge">
+          <span id="ef-code" class="ef-code">EF0</span>
+          <div class="ef-meta">
+            <span id="ef-title" class="ef-title">Gale Funnel</span>
+            <span id="ef-next-label" class="ef-next">NEXT: EF1 (0%)</span>
+          </div>
+        </div>
+        <div class="meter-track ef-meter">
+          <div id="ef-progress-fill" class="meter-fill"></div>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">CITY DEVASTATION</span>
+          <span id="destruction-pct" class="stat-num">0.0%</span>
+        </div>
+        <div class="stat-row subtle-row">
+          <span class="stat-label">VORTEX DEBRIS</span>
+          <span id="debris-count" class="stat-chip">0 SWIRLING</span>
+        </div>
+      </div>
+
+      <!-- Top Center: Timer, Score, Combo & High Score -->
+      <div class="hud-panel hud-top-center">
+        <div class="timer-score-row">
+          <div class="timer-block">
+            <span class="micro-label">TIME</span>
+            <div id="timer-value" class="timer-value">02:00</div>
+          </div>
+          <div class="divider-v"></div>
+          <div class="score-block">
+            <div class="score-label-row">
+              <span class="micro-label">SCORE</span>
+              <span id="new-record-pill" class="record-pill" hidden>NEW BEST</span>
+            </div>
+            <div id="score-value" class="score-value">0</div>
+            <div class="best-line">BEST <span id="highscore-value">0</span></div>
+          </div>
+        </div>
+        <div id="combo-pill" class="combo-pill">
+          <span class="combo-label">COMBO</span>
+          <span id="combo-value" class="combo-val">x2</span>
+          <div class="combo-bar-track">
+            <div id="combo-bar-fill" class="combo-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Right: Controls & Storm Radar -->
+      <div class="hud-top-right">
+        <div class="hud-actions">
+          <button id="btn-finish-sandbox" type="button" class="icon-btn text-btn" hidden>
+            Finish Run
+          </button>
+          <button id="btn-cam-reset" type="button" class="icon-btn" title="Reset Camera (R)" aria-label="Reset camera">
+            🧭
+          </button>
+          <button id="btn-mute" type="button" class="icon-btn" title="Toggle Audio" aria-label="Mute audio">
+            🔊
+          </button>
+          <button id="btn-pause" type="button" class="icon-btn" title="Pause (Esc / P)" aria-label="Pause game">
+            ⏸
+          </button>
+        </div>
+        <div class="radar-frame" title="Storm Radar — Green: Vulnerable, Red: Grow Stronger">
+          <canvas id="mini-radar" width="136" height="136"></canvas>
+          <span class="radar-tag">RADAR</span>
+        </div>
+      </div>
+
+      <!-- Bottom Center: Surge & Debris Nova Bars + Key Hints -->
+      <div class="hud-bottom-center">
+        <div class="abilities-bar">
+          <div class="ability-card">
+            <div class="ability-header">
+              <kbd>SPACE</kbd>
+              <span>WIND SURGE</span>
+            </div>
+            <div class="meter-track ability-track">
+              <div id="surge-fill" class="meter-fill surge-fill"></div>
+            </div>
+          </div>
+          <div id="nova-prompt" class="ability-card">
+            <div class="ability-header">
+              <kbd>SHIFT</kbd>
+              <span>DEBRIS NOVA</span>
+            </div>
+            <div class="meter-track ability-track">
+              <div id="nova-fill" class="meter-fill nova-fill"></div>
+            </div>
+          </div>
+        </div>
+        <div class="controls-hint">
+          <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move</span>
+          <span><kbd>Drag</kbd> or <kbd>Q</kbd><kbd>E</kbd> Rotate Camera</span>
+          <span><kbd>R</kbd> Center Cam</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Native Top-Layer Start Screen Dialog -->
+    <dialog id="dialog-title" class="game-dialog title-dialog" closedby="none" aria-labelledby="title-heading">
+      <div class="dialog-inner">
+        <div class="eyebrow">3D PROCEDURAL DESTRUCTION SANDBOX</div>
+        <h1 id="title-heading" class="game-logo">
+          CYCLONE <span class="logo-accent">FURY</span>
+        </h1>
+        <p class="dialog-subtitle">
+          Command a living supercell tornado. Uproot parks, hurl traffic, shatter colorful city
+          blocks, and evolve from a nimble <strong>EF0</strong> twister into a skyscraper-crushing
+          <strong>EF5</strong> cataclysm.
+        </p>
+
+        <div class="feature-grid">
+          <div class="feature-chip">
+            <span class="chip-icon">🌪️</span>
+            <div>
+              <strong>EF0 → EF5 Growth</strong>
+              <span>Devour objects to unlock skyscrapers</span>
+            </div>
+          </div>
+          <div class="feature-chip">
+            <span class="chip-icon">⚡</span>
+            <div>
+              <strong>Wind Surge &amp; Nova</strong>
+              <span>Boost with Space · Blast rubble with Shift</span>
+            </div>
+          </div>
+          <div class="feature-chip">
+            <span class="chip-icon">🏆</span>
+            <div>
+              <strong>Best Record</strong>
+              <span id="title-highscore" class="highlight-num">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dialog-actions">
+          <button id="btn-play-blitz" type="button" class="btn-primary" autofocus>
+            UNLEASH STORM · 2:00 BLITZ
+          </button>
+          <button id="btn-play-sandbox" type="button" class="btn-secondary">
+            Endless Free-Roam Sandbox
+          </button>
+        </div>
+
+        <div class="key-legend">
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span>
+          <span><kbd>SPACE</kbd> Wind Surge</span>
+          <span><kbd>SHIFT</kbd> Debris Nova</span>
+          <span><kbd>Mouse Drag</kbd> / <kbd>Q</kbd><kbd>E</kbd> Orbit</span>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Native Pause Dialog -->
+    <dialog id="dialog-pause" class="game-dialog compact-dialog" aria-labelledby="pause-heading">
+      <div class="dialog-inner">
+        <div class="eyebrow">EYE OF THE STORM</div>
+        <h1 id="pause-heading" class="dialog-title">PAUSED</h1>
+        <p class="dialog-subtitle">Take a breath before resuming the rampage.</p>
+        <div class="dialog-actions stacked">
+          <button id="btn-resume" type="button" class="btn-primary" autofocus>Resume Destruction</button>
+          <button id="btn-pause-restart" type="button" class="btn-secondary">Generate New City &amp; Restart</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Native Cinematic Game-Over Dialog -->
+    <dialog id="dialog-gameover" class="game-dialog gameover-dialog" closedby="none" aria-labelledby="gameover-heading">
+      <div class="dialog-inner">
+        <div class="go-header">
+          <div>
+            <div class="eyebrow">STORM AFTERMATH REPORT</div>
+            <h1 id="gameover-heading" class="dialog-title">TEMPEST COMPLETE</h1>
+            <div id="go-ef-badge" class="go-ef-pill">EF5 · CATACLYSMIC SUPERCELL</div>
+          </div>
+          <div id="go-rank" class="go-rank-stamp rank-s">S</div>
+        </div>
+
+        <div class="go-score-card">
+          <div class="go-score-main">
+            <div class="go-score-label">
+              FINAL SCORE
+              <span id="go-new-best" class="new-best-tag" hidden>★ NEW HIGH SCORE</span>
+            </div>
+            <div id="go-score" class="go-score-number">0</div>
+          </div>
+          <div class="go-score-best">
+            <span>ALL-TIME BEST</span>
+            <strong id="go-best">0</strong>
+          </div>
+        </div>
+
+        <div class="go-stats-grid">
+          <div class="go-stat">
+            <span>Buildings Leveled</span>
+            <strong id="go-buildings">0 / 0</strong>
+          </div>
+          <div class="go-stat">
+            <span>City Devastation</span>
+            <strong id="go-destruction">0.0%</strong>
+          </div>
+          <div class="go-stat">
+            <span>Vehicles Tossed</span>
+            <strong id="go-vehicles">0</strong>
+          </div>
+          <div class="go-stat">
+            <span>Trees Uprooted</span>
+            <strong id="go-trees">0</strong>
+          </div>
+          <div class="go-stat">
+            <span>Peak Combo</span>
+            <strong id="go-combo">x1</strong>
+          </div>
+        </div>
+
+        <div class="dialog-actions">
+          <button id="btn-restart" type="button" class="btn-primary" autofocus>
+            PLAY AGAIN · NEW CITY
+          </button>
+          <button id="btn-go-alt-mode" type="button" class="btn-secondary">
+            Play Endless Sandbox
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+  </body>
+</html>

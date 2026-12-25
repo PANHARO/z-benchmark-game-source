@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#231947" />
+    <title>Twister Rush • City Smash</title>
+    <link rel="icon" href="./tornado.svg" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Twister Rush, a 3D city destruction game"></canvas>
+    <div id="lens"></div>
+    <div id="flashes"></div>
+    <div id="hud">
+      <section id="scoreboard" class="plate">
+        <svg class="star" viewBox="0 0 80 80" aria-hidden="true">
+          <path
+            d="M39 6Q42 1 45 7L55 25L74 28Q80 29 75 35L61 49L63 69Q64 75 58 73L40 65L21 73Q15 75 16 68L18 49L4 35Q0 29 6 28L27 25Z"
+            fill="#ffd432"
+            stroke="#1b1437"
+            stroke-width="5"
+            stroke-linejoin="round"
+          />
+          <path d="M41 8L42 41L30 27L7 31L28 27Z" fill="#fffcd2" />
+          <path d="M42 41L74 31L58 48L61 70Z" fill="#ee8a14" />
+          <path d="M42 41L40 61L19 70Z" fill="#f69619" />
+          <path d="M41 9L53 27L42 41Z" fill="#ffea69" />
+          <path d="M7 31L42 41L20 48Z" fill="#ffb00d" />
+          <path d="M34 27L40 15" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" />
+        </svg>
+        <div class="numbers">
+          <strong id="score">0</strong>
+          <div class="best">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M5 3h14v3h4v2c0 5-3 7-7 7l-2.5 2v2H18v2H6v-2h4.5v-2L8 15C4 15 1 13 1 8V6h4zm0 5H3q0 4 4 5zm14 0-2 5q4-1 4-5z"
+              />
+            </svg>
+            BEST <span id="best">0</span>
+          </div>
+        </div>
+      </section>
+      <section id="timer" class="plate" aria-label="Time remaining">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <g stroke="#100f25" stroke-width="3" stroke-linejoin="round">
+            <path d="M20 10V6h-2V2h13v4h-2v5l8 4 3-4 5 5-4 4" fill="#ffca36" />
+            <circle cx="24" cy="27" r="18.8" fill="#ffbf1c" />
+            <circle cx="24" cy="27" r="13.6" fill="#fffef4" stroke-width="2" />
+            <path d="M24 17v10l7 4" stroke-linecap="round" fill="none" stroke-width="3.5" />
+          </g>
+        </svg>
+        <strong id="time">2:00</strong>
+      </section>
+      <nav>
+        <button id="audio" class="round" aria-label="Mute sound" title="Mute sound (M)">
+          <svg viewBox="0 0 32 32">
+            <path d="M4 11h5l7-6q2-1 2 1v20q0 2-2 1l-7-6H4q-2 0-2-2v-6q0-2 2-2Z" />
+            <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+              <path id="waves" d="M22 11q4 5 0 10m4-14q7 9 0 18" />
+              <path id="no" d="M22 12l8 8m-8 0 8-8" />
+            </g>
+          </svg>
+        </button>
+        <button id="pause" class="round" aria-label="Pause game" title="Pause (Esc)">
+          <svg viewBox="0 0 32 32">
+            <rect x="6" y="4" width="7.5" height="24" rx="2" />
+            <rect x="18.5" y="4" width="7.5" height="24" rx="2" />
+          </svg>
+        </button>
+      </nav>
+      <div id="combo"></div>
+      <section id="level">
+        <div id="power">
+          <div id="rank"><strong id="tier">EF0</strong><span id="progress">0 / 300</span></div>
+          <div class="meter"><div id="fill"></div></div>
+        </div>
+        <div id="twister"><img src="./tornado.svg" alt="Tornado power" /></div>
+      </section>
+      <section id="controls">
+        <div id="hint">
+          <div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div>
+          <em>Move</em>
+        </div>
+        <div id="touchHint">Drag to move</div>
+      </section>
+      <div id="stick"><span></span></div>
+      <button id="burst" aria-label="Wind burst (Space)">
+        <div class="disk">
+          <div id="cooldown"></div>
+          <svg viewBox="0 0 80 82">
+            <path
+              d="M42 7h25L48 32h17L23 76l8-29H14Z"
+              stroke="#382142"
+              stroke-linejoin="round"
+              stroke-width="6"
+            />
+            <path d="M42 7h25L48 32h17L23 76l8-29H14Z" fill="#fff" />
+            <path d="M42 7L23 40l13-5-13 41 8-29H14z" fill="#ffe465" />
+          </svg>
+          <span id="seconds"></span>
+        </div>
+        <em>BURST</em><kbd>SPACE</kbd>
+      </button>
+      <div id="notice" role="status"></div>
+      <div id="popups"></div>
+    </div>
+    <section id="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="heading">
+      <div class="sheet">
+        <div id="label">TWISTER RUSH</div>
+        <h1 id="heading">PAUSED</h1>
+        <div id="guide">
+          <p>
+            Move with <b>WASD</b> or <b>arrow keys</b>. Sweep up cars, trees and small buildings to grow.
+          </p>
+          <p>Use <b>Space</b> to unleash a burst and smash buildings one level above your rank.</p>
+        </div>
+        <div id="results">
+          <div id="record">NEW HIGH SCORE</div>
+          <div id="finalScore"></div>
+          <div class="stats">
+            <div><strong id="count"></strong>WRECKED</div>
+            <div><strong id="finalTier"></strong>POWER</div>
+            <div><strong id="finalBest"></strong>BEST</div>
+          </div>
+        </div>
+        <button class="primary" id="play">RESUME</button>
+        <div class="extra">
+          <button id="reset">Restart run</button><button id="mode">Free play</button>
+        </div>
+      </div>
+    </section>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Touchdown</title>
+<meta name="claude:search" content="Touchdown is a playable 3D browser game: a city destruction sandbox where you steer a tornado with WASD, tear buildings into physical debris, grow from EF0 to EF5 and chase a high score before the countdown ends. Colorful low-poly city, storm lighting, rain and lightning. Similar in spirit to hole.io or Katamari with a twister.">
+<style>/*CSS*/</style>
+</head>
+<body>
+<canvas id="gl" aria-label="Game view"></canvas>
+<div id="popups" aria-hidden="true"></div>
+<div class="bar top"></div><div class="bar bot"></div>
+
+<section id="hud" hidden>
+  <div id="score">
+    <div class="lbl">Damage</div>
+    <div class="num" id="sc">0</div>
+    <div id="best"></div>
+    <div id="combo"><b id="mult">x1</b><span><i id="cbar"></i></span><em id="chits"></em></div>
+  </div>
+  <div id="center">
+    <div id="timer"><span id="tm">2:30</span><i id="tplus"></i></div>
+    <div id="ef"></div>
+    <div id="buff"></div>
+  </div>
+  <div id="right">
+    <canvas id="map" width="320" height="320"></canvas>
+    <ul id="marks"></ul>
+  </div>
+  <div id="news"><b>Live</b><p id="headline"></p></div>
+  <div id="skills"></div>
+  <div id="stick"><i></i></div>
+</section>
+
+<div id="banner" aria-live="polite"><strong></strong><span></span></div>
+
+<section id="menu" class="screen">
+  <div class="mast">
+    <p class="kick">Tornado warning in effect for the whole city</p>
+    <h1>Touchdown</h1>
+    <p class="sub">You are the tornado. You have two and a half minutes. Tear up the suburbs, grow to EF5, then pull downtown out of the ground.</p>
+    <div class="go"><button id="play">Touch down</button><span id="mbest"></span></div>
+  </div>
+  <div class="how">
+    <dl>
+      <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Steer the funnel</dd></div>
+      <div><dt><kbd>Shift</kbd></dt><dd>Surge forward</dd></div>
+      <div><dt><kbd>Space</kbd></dt><dd>Shockwave <em>EF1</em></dd></div>
+      <div><dt><kbd>E</kbd></dt><dd>Lightning <em>EF2</em></dd></div>
+      <div><dt><kbd>Q</kbd></dt><dd>Mega vortex <em>EF3</em></dd></div>
+      <div><dt>Mouse</dt><dd>Drag to look, wheel to zoom</dd></div>
+      <div><dt><kbd>P</kbd> <kbd>M</kbd></dt><dd>Pause, mute</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="pause" class="screen" hidden>
+  <div class="mast"><h2>Paused</h2><div class="go"><button id="resume">Resume</button><button id="restart2" class="ghost">Restart</button></div></div>
+</section>
+
+<section id="over" class="screen" hidden>
+  <div class="report">
+    <p class="kick" id="orank"></p>
+    <h2 id="otitle"></h2>
+    <div class="total"><span id="oscore">0</span><i id="onew">New record</i></div>
+    <dl id="ostats"></dl>
+    <div class="go"><button id="again">Touch down again</button><button id="tomenu" class="ghost">Main menu</button></div>
+  </div>
+  <div class="table"><h3>Worst storms on record</h3><ol id="otable"></ol></div>
+</section>
+<div id="fade"></div>
+<script>/*JS*/</script>
+</body>
+</html>
